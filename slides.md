@@ -6,6 +6,7 @@ layout: section
 class: 'text-center'
 lineNumbers: true
 colorSchema: light
+selectable: true
 ---
 
 # 強化学習講義 第六回
