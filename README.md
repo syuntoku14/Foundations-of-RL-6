@@ -21,6 +21,18 @@ To start the slide show:
 
 ---
 
+## PDFの自動生成
+
+`main`ブランチにpushすると，GitHub Actionsが`pnpm export --per-slide`でPDFを生成し，
+`pdf`ブランチの`slides.pdf`を更新します．初回の生成には数分かかります．
+
+- [講義PDFを表示](https://github.com/syuntoku14/Foundations-of-RL-6/blob/pdf/slides.pdf)
+- [講義PDFをダウンロード](https://github.com/syuntoku14/Foundations-of-RL-6/raw/refs/heads/pdf/slides.pdf)
+- [生成状況を確認](https://github.com/syuntoku14/Foundations-of-RL-6/actions/workflows/export-pdf.yml)
+
+手動で再生成する場合は，Actionsの「Export lecture PDF」から`main`を選び，
+「Run workflow」を実行してください．生成元のコミットは`pdf`ブランチの`source-commit.txt`に記録されます．
+
 ## その他注意
 
 これ参考にしよう：

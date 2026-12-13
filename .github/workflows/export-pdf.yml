@@ -1,0 +1,53 @@
+name: Export lecture PDF
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: export-lecture-pdf
+  cancel-in-progress: true
+
+jobs:
+  export-pdf:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out lecture sources
+        uses: actions/checkout@v6
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium and system dependencies
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install Japanese and emoji fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-color-emoji
+
+      - name: Export PDF
+        run: |
+          mkdir -p "$RUNNER_TEMP/lecture-pdf"
+          pnpm export --per-slide --timeout 120000 --output "$RUNNER_TEMP/lecture-pdf/slides.pdf"
+          test -s "$RUNNER_TEMP/lecture-pdf/slides.pdf"
+
+      - name: Publish PDF to the pdf branch
+        run: bash .github/scripts/publish-pdf.sh "$RUNNER_TEMP/lecture-pdf/slides.pdf"
