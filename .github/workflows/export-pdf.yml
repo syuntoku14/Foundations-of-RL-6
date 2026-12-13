@@ -46,7 +46,11 @@ jobs:
       - name: Export PDF
         run: |
           mkdir -p "$RUNNER_TEMP/lecture-pdf"
-          pnpm export --per-slide --timeout 120000 --output "$RUNNER_TEMP/lecture-pdf/slides.pdf"
+          # Slidev may reload during Vite's first dependency optimization.
+          if ! pnpm export --per-slide --timeout 120000 --output "$RUNNER_TEMP/lecture-pdf/slides.pdf"; then
+            echo "::warning::PDF export failed; retrying once after dependency optimization."
+            pnpm export --per-slide --timeout 120000 --output "$RUNNER_TEMP/lecture-pdf/slides.pdf"
+          fi
           test -s "$RUNNER_TEMP/lecture-pdf/slides.pdf"
 
       - name: Publish PDF to the pdf branch
