@@ -17,6 +17,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      FONTCONFIG_FILE: ${{ github.workspace }}/.github/fonts.conf
     steps:
       - name: Check out lecture sources
         uses: actions/checkout@v6
@@ -42,6 +44,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-noto-cjk fonts-noto-color-emoji
+          # Fail before exporting if the Japanese font preference is not applied.
+          test "$(fc-match -f '%{family}' 'sans-serif:lang=ja')" = 'Noto Sans CJK JP'
+          test "$(fc-match -f '%{family}' 'system-ui:lang=ja')" = 'Noto Sans CJK JP'
 
       - name: Export PDF
         run: |
